@@ -1,0 +1,33 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Telemetry Agent - Online observation
+start
+:Load services profiles, optionally select one with --service;
+repeat
+ :Acquire database-specific file lock;
+ :Determine latest completed window boundary;
+ while (Another selected profile?) is (yes)
+  :Read profile checkpoint and recent cards;
+  if (Next window completed?) then (yes)
+   :Collect profile data for previous and current windows,\nOpenSearch indices come from sources.search;
+   :Compare event counts and metric means;
+   :Run bounded LLM analysis,\nallow follow-up reads, Skills and OSS diagnostics;
+   :Update symptom cards and counters,\nqueue eligible alerts or mark for digest;
+   :Commit run, cards, deliveries and checkpoint,\ncheckpoint advances for partial runs too;
+  else (no)
+   :Skip this profile until its window is ready;
+  endif
+ endwhile (no)
+ :Build due digest and flush delivery queue;
+ :Release file lock;
+ if (--once?) then (yes)
+  stop
+ endif
+ :Sleep online.poll_seconds;
+repeat while (Process not interrupted?) is (next pass) not (stop)
+stop
+note right
+Profiles are processed sequentially.\nEach profile has its own checkpoint and cards.\nWindow size and notification policy are shared.\nShadow uses a separate database and no external delivery.
+end note
+@enduml

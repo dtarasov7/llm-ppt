@@ -1,0 +1,47 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam componentStyle rectangle
+left to right direction
+title Агент телеметрии — компоненты
+actor "Инженер" as user
+cloud "Alertmanager — отправитель" as am
+file "Конфигурация YAML" as cfg
+folder "Локальные Skills / SKILL.md" as skills
+package "Один файл Python 3.8: telemetry-agent.py" {
+ component "CLI / main()" as cli
+ component "ManualTUI / curses\nдиалог и редактор" as tui
+ component "tui_worker() / отдельный процесс\nAgent + SIGALRM + своё соединение SQLite" as worker
+ component "Управление режимами\nmanual / online / alertmanager" as modes
+ component "HTTP-приёмник\nalertmanager_handler()" as receiver
+ component "Agent\nограниченный цикл расследования" as agent
+ component "Адаптеры источников\ncollect / explore / diagnose" as adapters
+ component "Store\nтранзакции и очереди" as store
+ component "Доставка\nStore.flush()" as delivery
+}
+database "SQLite\nruns / cards / cursors\nalertmanager_jobs / deliveries" as db
+cloud "Локальная LLM\n/v1/chat/completions" as llm
+rectangle "Источники телеметрии\nOpenSearch / Prometheus или VictoriaMetrics\nLoki / Jaeger; Zabbix через online-профили" as sources
+rectangle "Экземпляры ПО\nнастроенные диагностические API" as oss
+cloud "SMTP-сервер ИЛИ исходящий webhook" as target
+user --> cli : команда / вопрос / время
+cfg --> cli : configure()
+cli --> tui : manual --tui
+tui <--> worker : история / этапы / результат
+worker --> agent
+worker --> store
+cli --> modes
+am --> receiver : POST + Bearer-токен
+receiver --> store : сохранить до HTTP 202
+modes --> store : задания / карточки / границы окон
+modes --> agent : investigate()
+skills --> agent : каталог / выбранные инструкции
+agent <--> llm : основания / следующее действие или события
+agent --> adapters : проверить запрошенную операцию
+adapters <--> sources : ограниченные запросы телеметрии
+adapters <--> oss : разрешённые диагностические операции
+store --> db
+modes --> delivery : очередь уведомлений
+delivery --> store : состояние ожидания / отправки / повтора
+delivery --> target : выбранный канал доставки
+@enduml

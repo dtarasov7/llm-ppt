@@ -1,0 +1,44 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Telemetry Agent - Manual investigation
+actor "Operator" as user
+participant "CLI / manual()" as cli
+participant Agent as agent
+collections "All telemetry connections" as sources
+participant Skills as skills
+participant "Local LLM" as llm
+collections "Configured OSS APIs" as oss
+database "Store / SQLite" as db
+user -> cli : manual --question ... --at ... [--file ...]
+cli -> agent : investigate(None, start, end, "manual", ...)
+loop Each configured connection, within global limits
+ agent -> sources : discover indices / metrics / labels / services
+ sources --> agent : catalog, empty result or failure
+ agent -> agent : record evidence, audit and source_coverage
+end
+loop Bounded model/action loop
+ agent -> llm : question, evidence, catalogs, limits, Skills
+ llm --> agent : one action OR final events
+ alt Skill selection
+  agent -> skills : load configured instruction
+  skills --> agent : instruction text
+ else Telemetry request
+  agent -> agent : validate instance, operation, filters and time
+  agent -> sources : bounded query
+  sources --> agent : data or error
+ else OSS diagnostic request
+  agent -> agent : validate target and allowlisted argument
+  agent -> oss : configured diagnostic operation
+  oss --> agent : current snapshot or failure
+ else Final events
+  agent -> agent : check_events(...)
+ end
+end
+agent --> cli : complete / partial run
+cli -> db : record(run)
+cli --> user : JSON with diagnosis, references and missing
+note over cli,agent
+Single CLI invocation without a services profile.\nFor conversation use manual --tui (separate diagram).
+end note
+@enduml

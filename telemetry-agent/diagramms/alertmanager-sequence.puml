@@ -1,0 +1,44 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Telemetry Agent - Alertmanager webhook processing
+participant Alertmanager as sender
+box "HTTP thread" #EEF2FF
+ participant Handler as handler
+end box
+database "SQLite\nseparate connection per thread" as db
+box "Main thread" #F0FDF4
+ participant "receive_alertmanager()" as worker
+ participant Agent as agent
+ participant "Store.flush()" as delivery
+end box
+sender -> handler : POST /alertmanager\nBearer token + webhook v4 JSON
+handler -> handler : validate auth, framing, size and all alerts
+alt Invalid request
+ handler --> sender : 4xx; do not enqueue
+else Valid request
+ handler -> db : BEGIN IMMEDIATE\ndeduplicate labels + full startsAt
+ alt Queue full or storage failure
+  db --> handler : rollback group
+  handler --> sender : 503
+ else Persisted
+  db --> handler : queued / duplicate / resolved job IDs
+  handler -> worker : wake event
+  handler --> sender : 202
+ end
+end
+loop Queued firing jobs, one at a time
+ worker -> db : claim job: queued -> running
+ worker -> agent : manual engine, no profile\nwindow around startsAt, end <= now
+ agent -> agent : discover all sources; query LLM and OSS APIs
+ agent --> worker : investigation result
+ worker -> db : atomic commit: run + card + delivery\njob -> complete / partial
+ worker -> delivery : digest and delivery policy
+end
+note over handler,db
+Duplicates do not rerun the model.\nResolved marks the episode as ended,\nbut does not cancel accepted firing analysis.
+end note
+note over worker,agent
+On restart: running jobs return to queued.\nSIGALRM deadlines apply in the main thread.
+end note
+@enduml

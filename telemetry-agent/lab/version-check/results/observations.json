@@ -1,0 +1,111 @@
+{
+  "29092": {
+    "buildinfo": {
+      "version": "2.55.1",
+      "revision": "6d7569113f1ca814f1e149f74176656540043b8d",
+      "branch": "HEAD",
+      "buildUser": "root@194e0f5dd5e8",
+      "buildDate": "20241106-10:08:33",
+      "goVersion": "go1.23.2"
+    },
+    "targets": [
+      {
+        "discoveredLabels": {
+          "__address__": "exporter:8000",
+          "__metrics_path__": "/metrics",
+          "__scheme__": "http",
+          "__scrape_interval__": "2s",
+          "__scrape_timeout__": "2s",
+          "job": "broken-content-type"
+        },
+        "labels": {
+          "instance": "exporter:8000",
+          "job": "broken-content-type"
+        },
+        "scrapePool": "broken-content-type",
+        "scrapeUrl": "http://exporter:8000/metrics",
+        "globalUrl": "http://exporter:8000/metrics",
+        "lastError": "",
+        "lastScrape": "2026-12-01T08:45:17.809687166Z",
+        "lastScrapeDuration": 0.001299368,
+        "health": "up",
+        "scrapeInterval": "2s",
+        "scrapeTimeout": "2s"
+      }
+    ]
+  },
+  "29093": {
+    "buildinfo": {
+      "version": "3.5.0",
+      "revision": "8be3a9560fbdd18a94dedec4b747c35178177202",
+      "branch": "HEAD",
+      "buildUser": "root@4451b64cb451",
+      "buildDate": "20250714-16:15:23",
+      "goVersion": "go1.24.5"
+    },
+    "targets": [
+      {
+        "discoveredLabels": {
+          "__address__": "exporter:8000",
+          "__metrics_path__": "/metrics",
+          "__scheme__": "http",
+          "__scrape_interval__": "2s",
+          "__scrape_timeout__": "2s",
+          "job": "broken-content-type"
+        },
+        "labels": {
+          "instance": "exporter:8000",
+          "job": "broken-content-type"
+        },
+        "scrapePool": "broken-content-type",
+        "scrapeUrl": "http://exporter:8000/metrics",
+        "globalUrl": "http://exporter:8000/metrics",
+        "lastError": "non-compliant scrape target sending blank Content-Type and no fallback_scrape_protocol specified for target",
+        "lastScrape": "2026-12-01T08:45:16.49320688Z",
+        "lastScrapeDuration": 0.001292943,
+        "health": "down",
+        "scrapeInterval": "2s",
+        "scrapeTimeout": "2s"
+      }
+    ]
+  },
+  "opensearch": {
+    "binary_version": "Container telemetry-version-check-os-bad-run-2b287f15400e Creating \n Container telemetry-version-check-os-bad-run-2b287f15400e Created \nWARNING: Using incubator modules: jdk.incubator.vector\nWARNING: Unknown module: org.apache.arrow.memory.core specified to --add-opens\nWARNING: A terminally deprecated method in sun.misc.Unsafe has been called\nWARNING: sun.misc.Unsafe::objectFieldOffset has been called by net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction\nWARNING: Please consider reporting this to the maintainers of class net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction\nWARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release\nVersion: 3.5.0, Build: tar/bbc94f0bdc3a759011e6529ecfe52840856f91a3/2026-02-07T08:00:41.798926534Z, JVM: 25.0.2",
+    "startup_log": "[2026-12-01T08:40:55,867][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded module [store-subdirectory]\n[2026-12-01T08:40:55,867][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded module [systemd]\n[2026-12-01T08:40:55,867][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded module [transport-grpc]\n[2026-12-01T08:40:55,867][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded module [transport-netty4]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-alerting]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-anomaly-detection]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-asynchronous-search]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-cross-cluster-replication]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-custom-codecs]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-flow-framework]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-geospatial]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-index-management]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-job-scheduler]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-knn]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-ltr]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-ml]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-neural-search]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-notifications]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-notifications-core]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-observability]\n[2026-12-01T08:40:55,868][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-performance-analyzer]\n[2026-12-01T08:40:55,869][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-reports-scheduler]\n[2026-12-01T08:40:55,869][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-search-relevance]\n[2026-12-01T08:40:55,869][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-security]\n[2026-12-01T08:40:55,869][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-security-analytics]\n[2026-12-01T08:40:55,869][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-skills]\n[2026-12-01T08:40:55,869][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-sql]\n[2026-12-01T08:40:55,870][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-system-templates]\n[2026-12-01T08:40:55,870][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [opensearch-ubi]\n[2026-12-01T08:40:55,870][INFO ][o.o.p.PluginsService     ] [8c9a695a5a1a] loaded plugin [query-insights]\n[2026-12-01T08:40:55,978][INFO ][o.o.e.NodeEnvironment    ] [8c9a695a5a1a] using [1] data paths, mounts [[/ (overlay)]], net usable_space [1.6gb], net total_space [45.9gb], types [overlay]\n[2026-12-01T08:40:55,978][INFO ][o.o.e.NodeEnvironment    ] [8c9a695a5a1a] heap size [256mb], compressed ordinary object pointers [true]\n[2026-12-01T08:40:56,016][INFO ][o.o.n.Node               ] [8c9a695a5a1a] node name [8c9a695a5a1a], node ID [MdIJcwmDRA2iNW6GWanEgw], cluster name [docker-cluster], roles [ingest, remote_cluster_client, data, cluster_manager]\n[2026-12-01T08:40:56,212][INFO ][o.o.e.ExtensionsManager  ] [8c9a695a5a1a] ExtensionsManager initialized\n[2026-12-01T08:40:57,618][WARN ][stderr                   ] [8c9a695a5a1a] SLF4J: Failed to load class \"org.slf4j.impl.StaticLoggerBinder\".\n[2026-12-01T08:40:57,618][WARN ][stderr                   ] [8c9a695a5a1a] SLF4J: Defaulting to no-operation (NOP) logger implementation\n[2026-12-01T08:40:57,618][WARN ][stderr                   ] [8c9a695a5a1a] SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.\n[2026-12-01T08:40:58,074][INFO ][o.o.i.MergeSchedulerConfig] [8c9a695a5a1a] Updating autoThrottle for index _na_ from [false] to [true]\n[2026-12-01T08:40:58,074][INFO ][o.o.i.MergeSchedulerConfig] [8c9a695a5a1a] Updating maxThreadCount from [0] to [1] and maxMergeCount from [0] to [6] for index _na_.\n[2026-12-01T08:40:58,074][INFO ][o.o.i.MergeSchedulerConfig] [8c9a695a5a1a] Initialized index _na_ with maxMergeCount=6, maxThreadCount=1, autoThrottleEnabled=true\n[2026-12-01T08:40:58,305][INFO ][o.o.i.MergeSchedulerConfig] [8c9a695a5a1a] Updating autoThrottle for index _na_ from [false] to [true]\n[2026-12-01T08:40:58,305][INFO ][o.o.i.MergeSchedulerConfig] [8c9a695a5a1a] Updating maxThreadCount from [0] to [1] and maxMergeCount from [0] to [6] for index _na_.\n[2026-12-01T08:40:58,305][INFO ][o.o.i.MergeSchedulerConfig] [8c9a695a5a1a] Initialized index _na_ with maxMergeCount=6, maxThreadCount=1, autoThrottleEnabled=true\n[2026-12-01T08:40:58,639][ERROR][o.o.b.OpenSearchUncaughtExceptionHandler] [8c9a695a5a1a] uncaught exception in thread [main]\norg.opensearch.bootstrap.StartupException: SettingsException[unknown setting [compatibility.override_main_response_version] please check that any required plugins are installed, or check the breaking changes documentation for removed settings]\n\tat org.opensearch.bootstrap.OpenSearch.init(OpenSearch.java:172)\n\tat org.opensearch.bootstrap.OpenSearch.execute(OpenSearch.java:159)\n\tat org.opensearch.common.cli.EnvironmentAwareCommand.execute(EnvironmentAwareCommand.java:110)\n\tat org.opensearch.cli.Command.mainWithoutErrorHandling(Command.java:138)\n\tat org.opensearch.cli.Command.main(Command.java:101)\n\tat org.opensearch.bootstrap.OpenSearch.main(OpenSearch.java:125)\n\tat org.opensearch.bootstrap.OpenSearch.main(OpenSearch.java:91)\nCaused by: org.opensearch.common.settings.SettingsException: unknown setting [compatibility.override_main_response_version] please check that any required plugins are installed, or check the breaking changes documentation for removed settings\n\tat org.opensearch.common.settings.AbstractScopedSettings.validate(AbstractScopedSettings.java:614)\n\tat org.opensearch.common.settings.AbstractScopedSettings.validate(AbstractScopedSettings.java:555)\n\tat org.opensearch.common.settings.AbstractScopedSettings.validate(AbstractScopedSettings.java:525)\n\tat org.opensearch.common.settings.AbstractScopedSettings.validate(AbstractScopedSettings.java:495)\n\tat org.opensearch.common.settings.SettingsModule.<init>(SettingsModule.java:178)\n\tat org.opensearch.node.Node.<init>(Node.java:666)\n\tat org.opensearch.node.Node.<init>(Node.java:483)\n\tat org.opensearch.bootstrap.Bootstrap$5.<init>(Bootstrap.java:250)\n\tat org.opensearch.bootstrap.Bootstrap.setup(Bootstrap.java:250)\n\tat org.opensearch.bootstrap.Bootstrap.init(Bootstrap.java:412)\n\tat org.opensearch.bootstrap.OpenSearch.init(OpenSearch.java:168)\n\t... 6 more\nuncaught exception in thread [main]\nSettingsException[unknown setting [compatibility.override_main_response_version] please check that any required plugins are installed, or check the breaking changes documentation for removed settings]\n\tat org.opensearch.common.settings.AbstractScopedSettings.validate(AbstractScopedSettings.java:614)\n\tat org.opensearch.common.settings.AbstractScopedSettings.validate(AbstractScopedSettings.java:555)\n\tat org.opensearch.common.settings.AbstractScopedSettings.validate(AbstractScopedSettings.java:525)\n\tat org.opensearch.common.settings.AbstractScopedSettings.validate(AbstractScopedSettings.java:495)\n\tat org.opensearch.common.settings.SettingsModule.<init>(SettingsModule.java:178)\n\tat org.opensearch.node.Node.<init>(Node.java:666)\n\tat org.opensearch.node.Node.<init>(Node.java:483)\n\tat org.opensearch.bootstrap.Bootstrap$5.<init>(Bootstrap.java:250)\n\tat org.opensearch.bootstrap.Bootstrap.setup(Bootstrap.java:250)\n\tat org.opensearch.bootstrap.Bootstrap.init(Bootstrap.java:412)\n\tat org.opensearch.bootstrap.OpenSearch.init(OpenSearch.java:168)\n\tat org.opensearch.bootstrap.OpenSearch.execute(OpenSearch.java:159)\n\tat org.opensearch.common.cli.EnvironmentAwareCommand.execute(EnvironmentAwareCommand.java:110)\n\tat org.opensearch.cli.Command.mainWithoutErrorHandling(Command.java:138)\n\tat org.opensearch.cli.Command.main(Command.java:101)\n\tat org.opensearch.bootstrap.OpenSearch.main(OpenSearch.java:125)\n\tat org.opensearch.bootstrap.OpenSearch.main(OpenSearch.java:91)\nFor complete error details, refer to the log at /usr/share/opensearch/logs/docker-cluster.log\n"
+  },
+  "kafka": {
+    "binary_version": "Container telemetry-version-check-kafka-bad-run-62d9c80da4c5 Creating \n Container telemetry-version-check-kafka-bad-run-62d9c80da4c5 Created \n4.0.0",
+    "startup_log": "[2026-12-01 08:40:49,312] INFO Registered kafka:type=kafka.Log4jController MBean (kafka.utils.Log4jControllerRegistration$)\n[2026-12-01 08:40:49,496] ERROR Exiting Kafka due to fatal exception (kafka.Kafka$)\norg.apache.kafka.common.config.ConfigException: Missing required configuration \"process.roles\" which has no default value.\n\tat org.apache.kafka.common.config.ConfigDef.parseValue(ConfigDef.java:534) ~[kafka-clients-4.0.0.jar:?]\n\tat org.apache.kafka.common.config.ConfigDef.parse(ConfigDef.java:524) ~[kafka-clients-4.0.0.jar:?]\n\tat org.apache.kafka.common.config.AbstractConfig.<init>(AbstractConfig.java:115) ~[kafka-clients-4.0.0.jar:?]\n\tat org.apache.kafka.server.config.AbstractKafkaConfig.<init>(AbstractKafkaConfig.java:72) ~[kafka-server-4.0.0.jar:?]\n\tat kafka.server.KafkaConfig.<init>(KafkaConfig.scala:156) ~[kafka_2.13-4.0.0.jar:?]\n\tat kafka.server.KafkaConfig.<init>(KafkaConfig.scala:159) ~[kafka_2.13-4.0.0.jar:?]\n\tat kafka.Kafka$.buildServer(Kafka.scala:65) ~[kafka_2.13-4.0.0.jar:?]\n\tat kafka.Kafka$.main(Kafka.scala:75) [kafka_2.13-4.0.0.jar:?]\n\tat kafka.Kafka.main(Kafka.scala) [kafka_2.13-4.0.0.jar:?]\n",
+    "configuration": "broker.id=1\nzookeeper.connect=127.0.0.1:2181\nlisteners=PLAINTEXT://:9092\nlog.dirs=/tmp/version-lab-kafka\n"
+  },
+  "redis": {
+    "redis7": {
+      "info": "$627\r\n# Server\r\nredis_version:7.4.10\r\nredis_git_sha1:00000000\r\nredis_git_dirty:0\r\nredis_build_id:d70b7db78d693e15\r\nredis_mode:standalone\r\nos:Linux 6.1.128-2.el7.3.x86_64 x86_64\r\narch_bits:64\r\nmonotonic_clock:POSIX clock_gettime\r\nmultiplexing_api:epoll\r\natomicvar_api:c11-builtin\r\ngcc_version:14.2.0\r\nprocess_id:1\r\nprocess_supervised:no\r\nrun_id:f610a696e8bcaaecb493cfd7b2e227211bdfd0aa\r\ntcp_port:6379\r\nserver_time_usec:1796114720245420\r\nuptime_in_seconds:273\r\nuptime_in_days:0\r\nhz:10\r\nconfigured_hz:10\r\nlru_clock:952608\r\nexecutable:/data/redis-server\r\nconfig_file:\r\nio_threads_active:0\r\nlistener0:name=tcp,bind=*,bind=-::*,port=6379\r\n\r\n",
+      "responses": [
+        "+PONG\r\n",
+        "+PONG\r\n",
+        "+PONG\r\n",
+        "+PONG\r\n",
+        "+PONG\r\n",
+        "-ERR max number of clients reached\r\n",
+        "-ERR max number of clients reached\r\n",
+        "-ERR max number of clients reached\r\n"
+      ],
+      "stats": "$1708\r\n# Stats\r\ntotal_connections_received:20\r\ntotal_commands_processed:27\r\ninstantaneous_ops_per_sec:0\r\ntotal_net_input_bytes:220\r\ntotal_net_output_bytes:7817\r\ntotal_net_repl_input_bytes:0\r\ntotal_net_repl_output_bytes:0\r\ninstantaneous_input_kbps:0.00\r\ninstantaneous_output_kbps:0.00\r\ninstantaneous_input_repl_kbps:0.00\r\ninstantaneous_output_repl_kbps:0.00\r\nrejected_connections:12\r\nsync_full:0\r\nsync_partial_ok:0\r\nsync_partial_err:0\r\nexpired_subkeys:0\r\nexpired_keys:0\r\nexpired_stale_perc:0.00\r\nexpired_time_cap_reached_count:0\r\nexpire_cycle_cpu_milliseconds:17\r\nevicted_keys:0\r\nevicted_clients:0\r\nevicted_scripts:0\r\ntotal_eviction_exceeded_time:0\r\ncurrent_eviction_exceeded_time:0\r\nkeyspace_hits:0\r\nkeyspace_misses:0\r\npubsub_channels:0\r\npubsub_patterns:0\r\npubsubshard_channels:0\r\nlatest_fork_usec:0\r\ntotal_forks:0\r\nmigrate_cached_sockets:0\r\nslave_expires_tracked_keys:0\r\nactive_defrag_hits:0\r\nactive_defrag_misses:0\r\nactive_defrag_key_hits:0\r\nactive_defrag_key_misses:0\r\ntotal_active_defrag_time:0\r\ncurrent_active_defrag_time:0\r\ntracking_total_keys:0\r\ntracking_total_items:0\r\ntracking_total_prefixes:0\r\nunexpected_error_replies:0\r\ntotal_error_replies:0\r\ndump_payload_sanitizations:0\r\ntotal_reads_processed:43\r\ntotal_writes_processed:27\r\nio_threaded_reads_processed:0\r\nio_threaded_writes_processed:0\r\nclient_query_buffer_limit_disconnections:0\r\nclient_output_buffer_limit_disconnections:0\r\nreply_buffer_shrinks:0\r\nreply_buffer_expands:0\r\neventloop_cycles:2775\r\neventloop_duration_sum:1290012\r\neventloop_duration_cmd_sum:200\r\ninstantaneous_eventloop_cycles_per_sec:9\r\ninstantaneous_eventloop_duration_usec:252\r\nacl_access_denied_auth:0\r\nacl_access_denied_cmd:0\r\nacl_access_denied_key:0\r\nacl_access_denied_channel:0\r\n\r\n"
+    },
+    "redis8": {
+      "info": "$626\r\n# Server\r\nredis_version:8.0.6\r\nredis_git_sha1:00000000\r\nredis_git_dirty:1\r\nredis_build_id:43e27d09ac6c0bc2\r\nredis_mode:standalone\r\nos:Linux 6.1.128-2.el7.3.x86_64 x86_64\r\narch_bits:64\r\nmonotonic_clock:POSIX clock_gettime\r\nmultiplexing_api:epoll\r\natomicvar_api:c11-builtin\r\ngcc_version:14.2.0\r\nprocess_id:1\r\nprocess_supervised:no\r\nrun_id:94ac0bf9c0bf8e3864d783c42cd535f67c0cfbec\r\ntcp_port:6379\r\nserver_time_usec:1796114720248645\r\nuptime_in_seconds:273\r\nuptime_in_days:0\r\nhz:10\r\nconfigured_hz:10\r\nlru_clock:952608\r\nexecutable:/data/redis-server\r\nconfig_file:\r\nio_threads_active:0\r\nlistener0:name=tcp,bind=*,bind=-::*,port=6379\r\n\r\n",
+      "responses": [
+        "+PONG\r\n",
+        "+PONG\r\n",
+        "+PONG\r\n",
+        "+PONG\r\n",
+        "+PONG\r\n",
+        "+PONG\r\n",
+        "+PONG\r\n",
+        "+PONG\r\n"
+      ],
+      "stats": "$1707\r\n# Stats\r\ntotal_connections_received:32\r\ntotal_commands_processed:47\r\ninstantaneous_ops_per_sec:0\r\ntotal_net_input_bytes:292\r\ntotal_net_output_bytes:7897\r\ntotal_net_repl_input_bytes:0\r\ntotal_net_repl_output_bytes:0\r\ninstantaneous_input_kbps:0.00\r\ninstantaneous_output_kbps:0.00\r\ninstantaneous_input_repl_kbps:0.00\r\ninstantaneous_output_repl_kbps:0.00\r\nrejected_connections:0\r\nsync_full:0\r\nsync_partial_ok:0\r\nsync_partial_err:0\r\nexpired_subkeys:0\r\nexpired_keys:0\r\nexpired_stale_perc:0.00\r\nexpired_time_cap_reached_count:0\r\nexpire_cycle_cpu_milliseconds:15\r\nevicted_keys:0\r\nevicted_clients:0\r\nevicted_scripts:0\r\ntotal_eviction_exceeded_time:0\r\ncurrent_eviction_exceeded_time:0\r\nkeyspace_hits:0\r\nkeyspace_misses:0\r\npubsub_channels:0\r\npubsub_patterns:0\r\npubsubshard_channels:0\r\nlatest_fork_usec:0\r\ntotal_forks:0\r\nmigrate_cached_sockets:0\r\nslave_expires_tracked_keys:0\r\nactive_defrag_hits:0\r\nactive_defrag_misses:0\r\nactive_defrag_key_hits:0\r\nactive_defrag_key_misses:0\r\ntotal_active_defrag_time:0\r\ncurrent_active_defrag_time:0\r\ntracking_total_keys:0\r\ntracking_total_items:0\r\ntracking_total_prefixes:0\r\nunexpected_error_replies:0\r\ntotal_error_replies:0\r\ndump_payload_sanitizations:0\r\ntotal_reads_processed:64\r\ntotal_writes_processed:39\r\nio_threaded_reads_processed:0\r\nio_threaded_writes_processed:0\r\nclient_query_buffer_limit_disconnections:0\r\nclient_output_buffer_limit_disconnections:0\r\nreply_buffer_shrinks:0\r\nreply_buffer_expands:0\r\neventloop_cycles:2784\r\neventloop_duration_sum:1316244\r\neventloop_duration_cmd_sum:183\r\ninstantaneous_eventloop_cycles_per_sec:9\r\ninstantaneous_eventloop_duration_usec:349\r\nacl_access_denied_auth:0\r\nacl_access_denied_cmd:0\r\nacl_access_denied_key:0\r\nacl_access_denied_channel:0\r\n\r\n"
+    }
+  }
+}

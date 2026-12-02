@@ -1,0 +1,136 @@
+database: telemetry.sqlite3
+model:
+  url: http://127.0.0.1:8080
+  name: Qwen3.8-27B
+  # token_env: TELEMETRY_LLM_TOKEN
+  # reasoning_effort: low  # For Strata or another backend that supports this parameter.
+
+# skill_paths: [skills/builtin]  # Paths relative to this YAML file.
+
+sources:
+  logs-prod:
+    type: opensearch
+    url: https://opensearch.example.invalid
+    token_env: TELEMETRY_OPENSEARCH_TOKEN
+    timeout_seconds: 15
+    # Все подключения телеметрии участвуют в manual автоматически.
+    # telemetry: false  # Только диагностика самого ПО, без автоматического поиска телеметрии.
+    search:
+      index_patterns: ['logs-prod-*']
+      time_field: '@timestamp'
+      message_field: message
+      result_fields: [service.name, request_id, host.name]
+      filter_fields: [service.name.keyword, request_id.keyword, host.name.keyword]
+    # ca_file: /etc/telemetry/internal-ca.pem
+    # For Basic Auth, replace token_env with username and password_env.
+    # For Authorization: ApiKey, replace token_env with api_key_env.
+  metrics-prod:
+    type: prometheus
+    url: https://prometheus.example.invalid
+    timeout_seconds: 20
+  # logs-loki:
+  #   type: loki
+  #   url: https://loki.example.invalid
+  #   tenant: infrastructure
+  #   token_env: TELEMETRY_LOKI_TOKEN
+  # monitoring:
+  #   type: zabbix
+  #   url: https://zabbix.example.invalid/zabbix/api_jsonrpc.php
+  #   token_env: TELEMETRY_ZABBIX_TOKEN
+  # tracing:
+  #   type: jaeger
+  #   url: https://jaeger.example.invalid
+  #   api: v3  # Use legacy for deployments exposing the older /api/traces API.
+
+# Экземпляры ПО для диагностики, отдельно от источников телеметрии.
+# oss:
+#   grafana:
+#     - name: grafana-1
+#       url: https://grafana-1.example.invalid
+#       token_env: GRAFANA_ONE_TOKEN
+#       datasources: [prom-main]
+#       dashboards: [orders]
+#     - name: grafana-2
+#       url: https://grafana-2.example.invalid
+#   prometheus:
+#     - name: prom-1
+#       url: https://prom.example.com
+#       scrape_pools: [applications]
+
+# Профили только для online. Индексы задаются в sources.<имя>.search.
+services:
+  checkout:
+    opensearch_source: logs-prod
+    prometheus_source: metrics-prod
+    logs:
+      time_field: '@timestamp'
+      service_field: service.keyword
+      group_field: error_signature.keyword
+      message_field: message
+      filter_fields: [level.keyword]
+      result_fields: [level, trace_id]
+    prometheus_labels:
+      service: checkout
+    metrics:
+      latency_p95: 'histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{service="checkout"}[5m])))'
+      error_rate: 'sum(rate(http_requests_total{service="checkout",status=~"5.."}[5m]))'
+    # loki_source: logs-loki
+    # loki_labels:
+    #   service: checkout
+    # zabbix_source: monitoring
+    # zabbix:
+    #   host_ids: ["10601"]
+    #   items:
+    #     cpu_utilization: {id: "50801", type: 0}
+    # jaeger_source: tracing
+    # trace_service: checkout
+    context: 'checkout обращается к платёжному сервису и базе заказов.'
+
+limits:
+  window: 300
+  max_window: 3600
+  documents: 12
+  series: 20
+  requests: 4
+  deadline: 240
+
+online:
+  poll_seconds: 60
+  digest_seconds: 3600
+  reopen_seconds: 3600
+  minimum_priority: critical
+  notification_limit: 5
+
+# Входящий webhook Alertmanager. Токен обязателен в окружении.
+# alertmanager:
+#   listen: 127.0.0.1
+#   port: 8090
+#   path: /alertmanager
+#   token_env: TELEMETRY_ALERTMANAGER_TOKEN
+#   max_pending: 100
+#   max_body_bytes: 1048576
+
+# Уведомления и сводки online: выберите SMTP либо webhook.
+# delivery:
+#   type: smtp
+#   host: smtp.example.invalid
+#   port: 587
+#   security: starttls  # starttls, ssl или none для внутреннего relay.
+#   username: telemetry-agent
+#   password_env: TELEMETRY_SMTP_PASSWORD
+#   from: telemetry-agent@example.invalid
+#   to: [ops@example.invalid, duty@example.invalid]
+#   subject_prefix: '[telemetry-agent]'
+#   timeout_seconds: 30
+#   # ca_file: /etc/telemetry/internal-ca.pem
+#   # card_url: 'https://cards.example.invalid/{id}'
+#
+# Альтернатива SMTP:
+# delivery:
+#   type: webhook
+#   url: https://alerts.example.invalid/telemetry
+#   token_env: TELEMETRY_DELIVERY_TOKEN
+#   card_url: 'https://cards.example.invalid/{id}'
+
+# redact_patterns:
+#   - 'employee_id=\d+'

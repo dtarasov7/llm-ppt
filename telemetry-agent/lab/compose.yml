@@ -1,0 +1,53 @@
+name: telemetry-agent-lab
+services:
+  opensearch:
+    image: opensearchproject/opensearch:3.5.0
+    environment:
+      discovery.type: single-node
+      node.store.allow_mmap: "false"
+      cluster.routing.allocation.disk.watermark.low: 2gb
+      cluster.routing.allocation.disk.watermark.high: 1500mb
+      cluster.routing.allocation.disk.watermark.flood_stage: 1gb
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports: ["127.0.0.1:19200:9200"]
+  loki:
+    image: grafana/loki:3.7.0
+    command: ["-config.file=/etc/loki/local-config.yaml", "-ingester.wal-enabled=false", "-reporting.enabled=false"]
+    ports: ["127.0.0.1:13100:3100"]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ["127.0.0.1:19090:9090"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+  metrics:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./metrics.txt:/usr/share/nginx/html/metrics:ro
+  jaeger:
+    image: cr.jaegertracing.io/jaegertracing/jaeger:2.23.0
+    ports: ["127.0.0.1:16696:16686", "127.0.0.1:14318:4318"]
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: zabbix
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: lab-only
+  zabbix-server:
+    image: zabbix/zabbix-server-pgsql:alpine-7.0-latest
+    depends_on: [postgres]
+    environment: &zabbix-db
+      DB_SERVER_HOST: postgres
+      POSTGRES_DB: zabbix
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: lab-only
+    ports: ["127.0.0.1:11051:10051"]
+  zabbix-web:
+    image: zabbix/zabbix-web-nginx-pgsql:alpine-7.0-latest
+    depends_on: [zabbix-server]
+    environment:
+      <<: *zabbix-db
+      ZBX_SERVER_HOST: zabbix-server
+      PHP_TZ: UTC
+    ports: ["127.0.0.1:18081:8080"]

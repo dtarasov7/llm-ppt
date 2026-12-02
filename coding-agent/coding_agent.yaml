@@ -1,0 +1,138 @@
+# Coding Agent configuration / Конфигурация Coding Agent
+# CLI options override these settings / Параметры CLI имеют приоритет
+BACKENDS:
+  home-llama:
+    type: llama.cpp
+    url: http://192.168.1.44:12345
+    api_key: null
+    model: null
+  vllm:
+    type: vllm
+    url: http://192.168.1.50:8000
+    api_key_env: VLLM_API_KEY
+    model: null
+  ollama:
+    type: ollama
+    url: http://127.0.0.1:11434
+    api_key: null
+    model: null
+  strata:
+    type: strata
+    url: http://192.168.1.44:8080
+    api_key: Qweasdzxc123
+    model: null
+DEFAULT_BACKEND: strata
+DEFAULT_MODEL: qwen36-fast
+LLM_PROFILES:
+  ollama:
+    fast:
+      model: null
+      thinking: 'off'
+      max_tokens: 8192
+    deep:
+      model: null
+      thinking: 'on'
+      reasoning_effort: low
+      max_tokens: 8192
+      temperature: 0.6
+      top_p: 0.95
+  strata:
+    fast:
+      model: null
+      thinking: 'off'
+      max_tokens: 8192
+      temperature: 0.7
+      top_p: 0.8
+      top_k: 20
+      min_p: 0.0
+      presence_penalty: 1.5
+      repetition_penalty: 1.0
+    balanced:
+      model: null
+      thinking: 'on'
+      reasoning_effort: medium
+      reasoning_budget_tokens: 2048
+      max_tokens: 8192
+      temperature: 1.0
+      top_p: 0.95
+      top_k: 20
+      min_p: 0.0
+      presence_penalty: 0.0
+      repetition_penalty: 1.0
+    deep:
+      model: null
+      thinking: 'on'
+      reasoning_effort: high
+      reasoning_budget_tokens: 0
+      max_tokens: 8192
+      temperature: 1.0
+      top_p: 0.95
+      top_k: 20
+      min_p: 0.0
+      presence_penalty: 0.0
+      repetition_penalty: 1.0
+  home-llama:
+    fast:
+      model: qwen36-fast
+      thinking: 'off'
+      max_tokens: 8192
+    deep:
+      model: qwen38-deep
+      thinking: 'on'
+      max_tokens: 8192
+  vllm:
+    fast:
+      model: null
+      thinking: 'off'
+      max_tokens: 8192
+    deep:
+      model: null
+      thinking: 'on'
+      max_tokens: 8192
+HTTP_TIMEOUT: 120
+LLM_TIMEOUT: 600
+LLM_MAX_TOKENS: 8192
+CHECK_TIMEOUT: 120
+MAX_AGENT_STEPS: 500
+CONTINUE_STEPS: 500
+MAX_TOOL_CALLS: 500
+MAX_CALLS_PER_RESPONSE: 200
+REPEAT_THRESHOLD: 5
+REGEX_TIMEOUT: 3
+MAX_FILE_BYTES: 10485760
+MAX_READ_BYTES: 1048576
+MAX_LIST_RESULTS: 1000
+MAX_SEARCH_RESULTS: 200
+MAX_TOOL_OUTPUT_CHARS: 30000
+MAX_HTTP_BYTES: 16777216
+MAX_EDIT_CHARS: 100000
+HISTORY_LENGTH: 500
+SKILLS_DIRECTORY: .agents/skills
+MAX_SKILLS: 50
+MAX_SKILL_BYTES: 65536
+MAX_SKILL_CHARS: 24000
+SANDBOX_ENV_ALLOWLIST: []
+SANDBOX_WALL_TIMEOUT: 120
+SANDBOX_MEMORY_MAX_MB: 2048
+SANDBOX_TASKS_MAX: 64
+SANDBOX_CPU_QUOTA_PERCENT: 200
+SANDBOX_OPEN_FILES_MAX: 256
+SANDBOX_FILE_SIZE_MAX_MB: 256
+SANDBOX_SNAPSHOT_MAX_MB: 1024
+MAX_WORKSPACE_BYTES: 536870912
+MAX_WORKSPACE_ENTRIES: 100000
+IGNORE_PATTERNS:
+- .git
+- __pycache__
+- .venv
+- venv
+- env
+- node_modules
+- .idea
+- .vscode
+- '*.pyc'
+- '*.pyo'
+STATIC_CHECK_TIMEOUT: 60
+STATIC_CHECK_OUTPUT_MAX_CHARS: 30000
+LLM_PARAMETERS: {}
+DEBUG: false

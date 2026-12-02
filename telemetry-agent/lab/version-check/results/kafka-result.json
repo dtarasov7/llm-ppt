@@ -1,0 +1,59 @@
+{
+  "id": "1db275ae6d724566be036196c11bcd83",
+  "service": "test",
+  "window": [
+    "2026-12-01T08:38:57+00:00",
+    "2026-12-01T08:48:57+00:00"
+  ],
+  "mode": "manual",
+  "model": "qwen3.8-flash-next-iq3_xxs",
+  "status": "complete",
+  "events": [
+    {
+      "signal": "kafka_startup_failure",
+      "summary": "Kafka broker (version 4.0.0) failed to start due to missing required configuration 'process.roles'.",
+      "impact": "Service unavailable; Kafka process exited immediately after startup.",
+      "cause": "Configuration error: The 'process.roles' property is missing in the provided configuration file. In Kafka 4.0.0 (KRaft mode), 'process.roles' is a mandatory setting defining whether the node acts as broker, controller, or both.",
+      "confidence": "high",
+      "severity": "critical",
+      "hypotheses": [
+        {
+          "cause": "Missing 'process.roles' in kafka.properties",
+          "for": "Startup log explicitly states: 'Missing required configuration \"process.roles\" which has no default value.' The provided configuration snippet lacks this key.",
+          "against": "None.",
+          "check": "Verify the full configuration file used by the container.",
+          "references": [
+            "input"
+          ]
+        },
+        {
+          "cause": "Incompatible configuration for Kafka 4.0.0",
+          "for": "Kafka 4.0.0 removed ZooKeeper mode. The configuration includes 'zookeeper.connect', which is obsolete/ignored in KRaft mode, but the critical failure is the missing KRaft-specific 'process.roles'.",
+          "against": "The error is specifically about 'process.roles', not ZooKeeper connectivity.",
+          "check": "Confirm if the intention was to run in KRaft mode (required for 4.0.0) and add 'process.roles=broker' or 'process.roles=broker,controller'.",
+          "references": [
+            "input"
+          ]
+        }
+      ],
+      "references": [
+        "input"
+      ],
+      "missing": "Full configuration file content to confirm if 'process.roles' was intended to be set elsewhere or if the file is truncated. Confirmation of intended deployment mode (KRaft vs legacy, though 4.0.0 forces KRaft).",
+      "mitigation": "Add 'process.roles=broker' (or 'broker,controller' if combined) to the Kafka configuration file. Remove obsolete 'zookeeper.connect' if not needed for migration compatibility, though it is not the cause of the crash.",
+      "prevention": "Implement configuration validation in CI/CD pipelines to check for mandatory KRaft settings ('process.roles', 'node.id', 'controller.quorum.voters') before deployment. Use version-specific configuration templates."
+    }
+  ],
+  "queries": [],
+  "evidence": {
+    "input": {
+      "source": "engineer",
+      "text": "{\"observed_at\": \"2026-12-01T08:43:57+00:00\", \"capture\": \"Actual isolated Docker processes, engineer export\", \"data\": {\"binary_version\": \"Container telemetry-version-check-kafka-bad-run-1fb47f151a2a Creating \\n Container telemetry-version-check-kafka-bad-run-1fb47f151a2a Created \\n4.0.0\", \"startup_log\": \"[2026-12-01 08:40:49,312] INFO Registered kafka:type=kafka.Log4jController MBean (kafka.utils.Log4jControllerRegistration$)\\n[2026-12-01 08:40:49,496] ERROR Exiting Kafka due to fatal exception (kafka.Kafka$)\\norg.apache.kafka.common.config.ConfigException: Missing required configuration \\\"process.roles\\\" which has no default value.\\n\\tat org.apache.kafka.common.config.ConfigDef.parseValue(ConfigDef.java:534) ~[kafka-clients-4.0.0.jar:?]\\n\\tat org.apache.kafka.common.config.ConfigDef.parse(ConfigDef.java:524) ~[kafka-clients-4.0.0.jar:?]\\n\\tat org.apache.kafka.common.config.AbstractConfig.<init>(AbstractConfig.java:115) ~[kafka-clients-4.0.0.jar:?]\\n\\tat org.apache.kafka.server.config.AbstractKafkaConfig.<init>(AbstractKafkaConfig.java:72) ~[kafka-server-4.0.0.jar:?]\\n\\tat kafka.server.KafkaConfig.<init>(KafkaConfig.scala:156) ~[kafka_2.13-4.0.0.jar:?]\\n\\tat kafka.server.KafkaConfig.<init>(KafkaConfig.scala:159) ~[kafka_2.13-4.0.0.jar:?]\\n\\tat kafka.Kafka$.buildServer(Kafka.scala:65) ~[kafka_2.13-4.0.0.jar:?]\\n\\tat kafka.Kafka$.main(Kafka.scala:75) [kafka_2.13-4.0.0.jar:?]\\n\\tat kafka.Kafka.main(Kafka.scala) [kafka_2.13-4.0.0.jar:?]\\n\", \"configuration\": \"broker.id=1\\nzookeeper.connect=127.0.0.1:2181\\nlisteners=PLAINTEXT://:9092\\nlog.dirs=/tmp/version-lab-kafka\\n\"}}"
+    }
+  },
+  "issues": [],
+  "skills": [
+    "kafka-health"
+  ],
+  "counts": {}
+}

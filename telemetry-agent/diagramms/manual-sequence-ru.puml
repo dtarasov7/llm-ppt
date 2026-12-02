@@ -1,0 +1,44 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Агент телеметрии — расследование по запросу
+actor "Инженер" as user
+participant "CLI / manual()" as cli
+participant Agent as agent
+collections "Все подключения телеметрии" as sources
+participant Skills as skills
+participant "Локальная LLM" as llm
+collections "Настроенные API ПО" as oss
+database "Store / SQLite" as db
+user -> cli : manual --question ... --at ... [--file ...]
+cli -> agent : investigate(None, start, end, "manual", ...)
+loop Каждое подключение, в пределах общих лимитов
+ agent -> sources : обнаружить индексы / метрики / метки / сервисы
+ sources --> agent : каталог, пустой результат или ошибка
+ agent -> agent : сохранить основания, аудит и source_coverage
+end
+loop Ограниченный цикл модели и действий
+ agent -> llm : вопрос, основания, каталоги, лимиты, Skills
+ llm --> agent : одно действие ИЛИ итоговые события
+ alt Выбор Skill
+  agent -> skills : загрузить настроенную инструкцию
+  skills --> agent : текст инструкции
+ else Запрос телеметрии
+  agent -> agent : проверить подключение, операцию, фильтры и время
+  agent -> sources : ограниченный запрос
+  sources --> agent : данные или ошибка
+ else Запрос диагностики ПО
+  agent -> agent : проверить цель и разрешённый аргумент
+  agent -> oss : настроенная диагностическая операция
+  oss --> agent : текущий снимок или ошибка
+ else Итоговые события
+  agent -> agent : check_events(...)
+ end
+end
+agent --> cli : запуск complete / partial
+cli -> db : record(run)
+cli --> user : JSON с диагностикой, ссылками и missing
+note over cli,agent
+Разовый CLI без профиля services.\nДля диалога используйте manual --tui (отдельная диаграмма).
+end note
+@enduml

@@ -1,0 +1,26 @@
+{
+  "id": "6c0b8aed3c40448786cb5aeb63634b85",
+  "service": "test",
+  "window": [
+    "2026-12-01T08:37:20+00:00",
+    "2026-12-01T08:47:20+00:00"
+  ],
+  "mode": "manual",
+  "model": "qwen3.8-flash-next-iq3_xxs",
+  "status": "partial",
+  "events": [],
+  "queries": [],
+  "evidence": {
+    "input": {
+      "source": "engineer",
+      "text": "{\"observed_at\": \"2026-12-01T08:42:20+00:00\", \"capture\": \"Actual isolated Docker processes, engineer export\", \"data\": {\"binary_version\": \"Container telemetry-version-check-kafka-bad-run-d76474bbc71b Creating \\n Container telemetry-version-check-kafka-bad-run-d76474bbc71b Created \\n4.0.0\", \"startup_log\": \"[2026-12-01 08:40:49,312] INFO Registered kafka:type=kafka.Log4jController MBean (kafka.utils.Log4jControllerRegistration$)\\n[2026-12-01 08:40:49,496] ERROR Exiting Kafka due to fatal exception (kafka.Kafka$)\\norg.apache.kafka.common.config.ConfigException: Missing required configuration \\\"process.roles\\\" which has no default value.\\n\\tat org.apache.kafka.common.config.ConfigDef.parseValue(ConfigDef.java:534) ~[kafka-clients-4.0.0.jar:?]\\n\\tat org.apache.kafka.common.config.ConfigDef.parse(ConfigDef.java:524) ~[kafka-clients-4.0.0.jar:?]\\n\\tat org.apache.kafka.common.config.AbstractConfig.<init>(AbstractConfig.java:115) ~[kafka-clients-4.0.0.jar:?]\\n\\tat org.apache.kafka.server.config.AbstractKafkaConfig.<init>(AbstractKafkaConfig.java:72) ~[kafka-server-4.0.0.jar:?]\\n\\tat kafka.server.KafkaConfig.<init>(KafkaConfig.scala:156) ~[kafka_2.13-4.0.0.jar:?]\\n\\tat kafka.server.KafkaConfig.<init>(KafkaConfig.scala:159) ~[kafka_2.13-4.0.0.jar:?]\\n\\tat kafka.Kafka$.buildServer(Kafka.scala:65) ~[kafka_2.13-4.0.0.jar:?]\\n\\tat kafka.Kafka$.main(Kafka.scala:75) [kafka_2.13-4.0.0.jar:?]\\n\\tat kafka.Kafka.main(Kafka.scala) [kafka_2.13-4.0.0.jar:?]\\n\", \"configuration\": \"broker.id=1\\nzookeeper.connect=127.0.0.1:2181\\nlisteners=PLAINTEXT://:9092\\nlog.dirs=/tmp/version-lab-kafka\\n\"}}"
+    }
+  },
+  "issues": [
+    "model referenced unavailable evidence"
+  ],
+  "skills": [
+    "kafka-health"
+  ],
+  "counts": {}
+}

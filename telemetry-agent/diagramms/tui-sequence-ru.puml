@@ -1,0 +1,53 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Агент телеметрии — интерактивное расследование (manual --tui)
+actor "Инженер" as user
+box "Основной процесс: терминальный интерфейс" #EEF2FF
+ participant "ManualTUI / curses" as ui
+end box
+box "Новый дочерний процесс для каждой реплики" #F0FDF4
+ participant "tui_worker()" as worker
+ participant Agent as agent
+end box
+collections "Все источники телеметрии / настроенные API ПО" as sources
+participant "Локальная LLM" as llm
+database "SQLite / runs" as db
+user -> ui : время инцидента, вопрос, при необходимости /attach файл
+loop Диалог до /new, /at или выхода
+ ui -> worker : fork: вопрос + файлы + прежние реплики и основания
+ worker -> agent : investigate(..., conversation, progress)
+ agent -> sources : обнаружить все источники телеметрии
+ loop Расследование в пределах лимитов
+  agent -> llm : текущий вопрос, история, основания, каталоги, Skills
+  llm --> agent : read / explore / diagnose / skill OR ask OR events
+  opt Дополнительное чтение
+   agent -> sources : разрешённый запрос в пределах лимитов
+   sources --> agent : основания или ошибка
+  end
+  agent --> ui : этапы через межпроцессный канал
+ end
+ agent --> worker : complete / needs_input / partial
+ worker -> db : атомарная запись record(run), своё соединение
+ worker --> ui : сохранённый результат с RUN_ID
+ ui -> ui : сохранить реплики и основания с неизменными ID
+ ui --> user : диагностика или уточняющий вопрос
+ user -> ui : ответ, файл при необходимости или следующий вопрос
+end
+opt Отмена текущего анализа (Esc / Ctrl+C)
+ user -> ui : отменить
+ ui -> worker : terminate; join; kill при необходимости
+ ui -> ui : сохранить прежнюю историю, черновик и вложения
+end
+note over ui,worker
+UI не выполняет сетевые запросы и не открывает SQLite.
+Таймауты SIGALRM работают в главном потоке дочернего процесса.
+Порядок работы CLI manual, online и alertmanager сохраняется.
+end note
+note over ui,db
+История находится в памяти; завершённые реплики сохраняются в runs.
+Автоматического восстановления сессии TUI нет.
+/new и /at очищают контекст и вложения.
+Переполнение контекста показывается явно; история не обрезается молча.
+end note
+@enduml

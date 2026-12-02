@@ -1,0 +1,47 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam componentStyle rectangle
+left to right direction
+title Telemetry Agent - Configuration responsibilities
+package "telemetry-agent.yml" {
+ rectangle "model\nurl / name / reasoning_effort" as model
+ rectangle "sources\ntype / url / authentication\nsearch.index_patterns / labels / fields" as sources
+ rectangle "oss\nproduct type -> instance list\nname / url / diagnostic options" as oss
+ rectangle "services\nonline profile -> source references\nfilters / grouping / metric expressions" as profiles
+ rectangle "online\npoll / digest / notification policy" as policy
+ rectangle "alertmanager\nlisten / port / path / token_env\nqueue and body limits" as intake
+ rectangle "delivery\nSMTP OR webhook" as output
+ rectangle "limits\nwindow / requests / deadline\ninput / response / context / output" as limits
+ rectangle "skill_paths\nlocal SKILL.md directories" as skillconfig
+ rectangle "database\nSQLite path" as database
+}
+rectangle "manual / manual --tui\nquestion + incident time" as manual
+rectangle "online\nall profiles or --service" as online
+rectangle "alertmanager mode\nauthenticated HTTP intake" as webhook
+rectangle Agent as agent
+rectangle Store as store
+folder "Environment variables\ntokens and passwords" as env
+sources --> manual : all telemetry connections
+profiles --> sources : references; no index duplication
+profiles --> online : initial collection only for online
+policy --> online
+policy --> output : severity / rate limit / digest
+intake --> webhook
+webhook --> manual : same engine; no profile
+manual --> agent
+online --> agent
+model --> agent
+oss --> agent : available on demand
+limits --> agent
+skillconfig --> agent
+output --> store : delivery queue settings
+database --> store
+env --> agent : resolve configured secret names
+note bottom of sources
+Index selection is defined once in sources.search.\nVictoriaMetrics telemetry uses type: prometheus.
+end note
+note bottom of oss
+OSS instances are diagnostic targets,\nnot automatically scanned telemetry sources.
+end note
+@enduml

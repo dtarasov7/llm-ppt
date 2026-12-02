@@ -1,0 +1,59 @@
+{
+  "id": "da59d057f33b41f8b665239eb5c0190a",
+  "service": "test",
+  "window": [
+    "2026-12-01T08:40:22+00:00",
+    "2026-12-01T08:50:22+00:00"
+  ],
+  "mode": "manual",
+  "model": "qwen3.8-flash-next-iq3_xxs",
+  "status": "complete",
+  "events": [
+    {
+      "signal": "redis_connection_limit_exhaustion",
+      "summary": "Экземпляр redis7 исчерпал лимит подключений (maxclients), что привело к отказу новых соединений (-ERR max number of clients reached). Экземпляр redis8 работает штатно, принимая все подключения без отказов.",
+      "impact": "Клиенты не могут установить новые соединения с redis7, что вызывает ошибки приложения и потенциальную деградацию сервиса test.",
+      "cause": "Достигнут лимит одновременных подключений на redis7. Статистика показывает 20 принятых и 12 отклоненных соединений. На redis8 аналогичных отказов нет (0 rejected_connections), что указывает на проблему, специфичную для конфигурации или нагрузки конкретного экземпляра redis7, а не на общую сетевую проблему.",
+      "confidence": "high",
+      "severity": "critical",
+      "hypotheses": [
+        {
+          "cause": "Конфигурация maxclients на redis7 ниже, чем на redis8, или redis7 имеет утечку соединений (клиенты не закрываются).",
+          "for": "Наличие 12 rejected_connections на redis7 при 20 total_connections_received. Отсутствие отказов на redis8.",
+          "against": "Отсутствуют данные о текущем количестве активных клиентов (connected_clients) и значении maxclients для обоих экземпляров.",
+          "check": "Запросить INFO clients и CONFIG GET maxclients для redis7 и redis8.",
+          "references": [
+            "input"
+          ]
+        },
+        {
+          "cause": "Различия в версиях или конфигурации Redis между экземплярами (redis7 vs redis8).",
+          "for": "Имена экземпляров различаются. redis_git_dirty отличается (0 vs 1), что может указывать на разные сборки или патчи.",
+          "against": "Версии не указаны явно в INFO server (отсутствует поле redis_version). Имена redis7/redis8 могут быть просто метками Docker-контейнеров, а не версиями ПО.",
+          "check": "Получить полную версию Redis (redis_version) для обоих экземпляров.",
+          "references": [
+            "input"
+          ]
+        }
+      ],
+      "references": [
+        "input"
+      ],
+      "missing": "Необходимо получить INFO clients (connected_clients) и CONFIG GET maxclients для redis7 и redis8. Также требуется полная версия Redis (redis_version) для подтверждения различий в ПО.",
+      "mitigation": "Увеличить лимит maxclients на redis7 или перезапустить redis7 для сброса активных соединений. Проверить клиентское приложение на наличие утечек соединений.",
+      "prevention": "Настроить мониторинг метрики connected_clients и maxclients с алертами при приближении к лимиту. Унифицировать конфигурацию maxclients для всех экземпляров Redis."
+    }
+  ],
+  "queries": [],
+  "evidence": {
+    "input": {
+      "source": "engineer",
+      "text": "{\"observed_at\": \"2026-12-01T08:45:22+00:00\", \"capture\": \"Actual isolated Docker processes, engineer export\", \"data\": {\"redis7\": {\"info\": \"$627\\r\\n# Server\\r\\nredis_git_sha1:00000000\\r\\nredis_git_dirty:0\\r\\nredis_mode:standalone\\r\\nos:Linux 6.1.128-2.el7.3.x86_64 x86_64\\r\\narch_bits:64\\r\\nmonotonic_clock:POSIX clock_gettime\\r\\nmultiplexing_api:epoll\\r\\natomicvar_api:c11-builtin\\r\\ngcc_version:14.2.0\\r\\nprocess_id:1\\r\\nprocess_supervised:no\\r\\nrun_id:f610a696e8bcaaecb493cfd7b2e227211bdfd0aa\\r\\ntcp_port:6379\\r\\nserver_time_usec:1796114720245420\\r\\nuptime_in_seconds:273\\r\\nuptime_in_days:0\\r\\nhz:10\\r\\nconfigured_hz:10\\r\\nlru_clock:952608\\r\\nexecutable:/data/redis-server\\r\\nconfig_file:\\r\\nio_threads_active:0\\r\\nlistener0:name=tcp,bind=*,bind=-::*,port=6379\\r\\n\", \"responses\": [\"+PONG\\r\\n\", \"+PONG\\r\\n\", \"+PONG\\r\\n\", \"+PONG\\r\\n\", \"+PONG\\r\\n\", \"-ERR max number of clients reached\\r\\n\", \"-ERR max number of clients reached\\r\\n\", \"-ERR max number of clients reached\\r\\n\"], \"stats\": \"$1708\\r\\n# Stats\\r\\ntotal_connections_received:20\\r\\ntotal_commands_processed:27\\r\\ninstantaneous_ops_per_sec:0\\r\\ntotal_net_input_bytes:220\\r\\ntotal_net_output_bytes:7817\\r\\ntotal_net_repl_input_bytes:0\\r\\ntotal_net_repl_output_bytes:0\\r\\ninstantaneous_input_kbps:0.00\\r\\ninstantaneous_output_kbps:0.00\\r\\ninstantaneous_input_repl_kbps:0.00\\r\\ninstantaneous_output_repl_kbps:0.00\\r\\nrejected_connections:12\\r\\nsync_full:0\\r\\nsync_partial_ok:0\\r\\nsync_partial_err:0\\r\\nexpired_subkeys:0\\r\\nexpired_keys:0\\r\\nexpired_stale_perc:0.00\\r\\nexpired_time_cap_reached_count:0\\r\\nexpire_cycle_cpu_milliseconds:17\\r\\nevicted_keys:0\\r\\nevicted_clients:0\\r\\nevicted_scripts:0\\r\\ntotal_eviction_exceeded_time:0\\r\\ncurrent_eviction_exceeded_time:0\\r\\nkeyspace_hits:0\\r\\nkeyspace_misses:0\\r\\npubsub_channels:0\\r\\npubsub_patterns:0\\r\\npubsubshard_channels:0\\r\\nlatest_fork_usec:0\\r\\ntotal_forks:0\\r\\nmigrate_cached_sockets:0\\r\\nslave_expires_tracked_keys:0\\r\\nactive_defrag_hits:0\\r\\nactive_defrag_misses:0\\r\\nactive_defrag_key_hits:0\\r\\nactive_defrag_key_misses:0\\r\\ntotal_active_defrag_time:0\\r\\ncurrent_active_defrag_time:0\\r\\ntracking_total_keys:0\\r\\ntracking_total_items:0\\r\\ntracking_total_prefixes:0\\r\\nunexpected_error_replies:0\\r\\ntotal_error_replies:0\\r\\ndump_payload_sanitizations:0\\r\\ntotal_reads_processed:43\\r\\ntotal_writes_processed:27\\r\\nio_threaded_reads_processed:0\\r\\nio_threaded_writes_processed:0\\r\\nclient_query_buffer_limit_disconnections:0\\r\\nclient_output_buffer_limit_disconnections:0\\r\\nreply_buffer_shrinks:0\\r\\nreply_buffer_expands:0\\r\\neventloop_cycles:2775\\r\\neventloop_duration_sum:1290012\\r\\neventloop_duration_cmd_sum:200\\r\\ninstantaneous_eventloop_cycles_per_sec:9\\r\\ninstantaneous_eventloop_duration_usec:252\\r\\nacl_access_denied_auth:0\\r\\nacl_access_denied_cmd:0\\r\\nacl_access_denied_key:0\\r\\nacl_access_denied_channel:0\\r\\n\\r\\n\"}, \"redis8\": {\"info\": \"$626\\r\\n# Server\\r\\nredis_git_sha1:00000000\\r\\nredis_git_dirty:1\\r\\nredis_mode:standalone\\r\\nos:Linux 6.1.128-2.el7.3.x86_64 x86_64\\r\\narch_bits:64\\r\\nmonotonic_clock:POSIX clock_gettime\\r\\nmultiplexing_api:epoll\\r\\natomicvar_api:c11-builtin\\r\\ngcc_version:14.2.0\\r\\nprocess_id:1\\r\\nprocess_supervised:no\\r\\nrun_id:94ac0bf9c0bf8e3864d783c42cd535f67c0cfbec\\r\\ntcp_port:6379\\r\\nserver_time_usec:1796114720248645\\r\\nuptime_in_seconds:273\\r\\nuptime_in_days:0\\r\\nhz:10\\r\\nconfigured_hz:10\\r\\nlru_clock:952608\\r\\nexecutable:/data/redis-server\\r\\nconfig_file:\\r\\nio_threads_active:0\\r\\nlistener0:name=tcp,bind=*,bind=-::*,port=6379\\r\\n\", \"responses\": [\"+PONG\\r\\n\", \"+PONG\\r\\n\", \"+PONG\\r\\n\", \"+PONG\\r\\n\", \"+PONG\\r\\n\", \"+PONG\\r\\n\", \"+PONG\\r\\n\", \"+PONG\\r\\n\"], \"stats\": \"$1707\\r\\n# Stats\\r\\ntotal_connections_received:32\\r\\ntotal_commands_processed:47\\r\\ninstantaneous_ops_per_sec:0\\r\\ntotal_net_input_bytes:292\\r\\ntotal_net_output_bytes:7897\\r\\ntotal_net_repl_input_bytes:0\\r\\ntotal_net_repl_output_bytes:0\\r\\ninstantaneous_input_kbps:0.00\\r\\ninstantaneous_output_kbps:0.00\\r\\ninstantaneous_input_repl_kbps:0.00\\r\\ninstantaneous_output_repl_kbps:0.00\\r\\nrejected_connections:0\\r\\nsync_full:0\\r\\nsync_partial_ok:0\\r\\nsync_partial_err:0\\r\\nexpired_subkeys:0\\r\\nexpired_keys:0\\r\\nexpired_stale_perc:0.00\\r\\nexpired_time_cap_reached_count:0\\r\\nexpire_cycle_cpu_milliseconds:15\\r\\nevicted_keys:0\\r\\nevicted_clients:0\\r\\nevicted_scripts:0\\r\\ntotal_eviction_exceeded_time:0\\r\\ncurrent_eviction_exceeded_time:0\\r\\nkeyspace_hits:0\\r\\nkeyspace_misses:0\\r\\npubsub_channels:0\\r\\npubsub_patterns:0\\r\\npubsubshard_channels:0\\r\\nlatest_fork_usec:0\\r\\ntotal_forks:0\\r\\nmigrate_cached_sockets:0\\r\\nslave_expires_tracked_keys:0\\r\\nactive_defrag_hits:0\\r\\nactive_defrag_misses:0\\r\\nactive_defrag_key_hits:0\\r\\nactive_defrag_key_misses:0\\r\\ntotal_active_defrag_time:0\\r\\ncurrent_active_defrag_time:0\\r\\ntracking_total_keys:0\\r\\ntracking_total_items:0\\r\\ntracking_total_prefixes:0\\r\\nunexpected_error_replies:0\\r\\ntotal_error_replies:0\\r\\ndump_payload_sanitizations:0\\r\\ntotal_reads_processed:64\\r\\ntotal_writes_processed:39\\r\\nio_threaded_reads_processed:0\\r\\nio_threaded_writes_processed:0\\r\\nclient_query_buffer_limit_disconnections:0\\r\\nclient_output_buffer_limit_disconnections:0\\r\\nreply_buffer_shrinks:0\\r\\nreply_buffer_expands:0\\r\\neventloop_cycles:2784\\r\\neventloop_duration_sum:1316244\\r\\neventloop_duration_cmd_sum:183\\r\\ninstantaneous_eventloop_cycles_per_sec:9\\r\\ninstantaneous_eventloop_duration_usec:349\\r\\nacl_access_denied_auth:0\\r\\nacl_access_denied_cmd:0\\r\\nacl_access_denied_key:0\\r\\nacl_access_denied_channel:0\\r\\n\\r\\n\"}}}"
+    }
+  },
+  "issues": [],
+  "skills": [
+    "redis-latency"
+  ],
+  "counts": {}
+}

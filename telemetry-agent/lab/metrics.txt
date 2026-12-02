@@ -1,0 +1,3 @@
+# TYPE telemetry_lab_latency_seconds gauge
+telemetry_lab_latency_seconds{service="checkout"} 0.65
+telemetry_lab_latency_seconds{service="other"} 0.01

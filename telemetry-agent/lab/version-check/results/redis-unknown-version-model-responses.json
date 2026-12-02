@@ -1,0 +1,40 @@
+[
+  {
+    "events": [
+      {
+        "signal": "redis_connection_limit_exhaustion",
+        "summary": "Экземпляр redis7 исчерпал лимит подключений (maxclients), что привело к отказу новых соединений (-ERR max number of clients reached). Экземпляр redis8 работает штатно, принимая все подключения без отказов.",
+        "impact": "Клиенты не могут установить новые соединения с redis7, что вызывает ошибки приложения и потенциальную деградацию сервиса test.",
+        "cause": "Достигнут лимит одновременных подключений на redis7. Статистика показывает 20 принятых и 12 отклоненных соединений. На redis8 аналогичных отказов нет (0 rejected_connections), что указывает на проблему, специфичную для конфигурации или нагрузки конкретного экземпляра redis7, а не на общую сетевую проблему.",
+        "confidence": "high",
+        "severity": "critical",
+        "hypotheses": [
+          {
+            "cause": "Конфигурация maxclients на redis7 ниже, чем на redis8, или redis7 имеет утечку соединений (клиенты не закрываются).",
+            "for": "Наличие 12 rejected_connections на redis7 при 20 total_connections_received. Отсутствие отказов на redis8.",
+            "against": "Отсутствуют данные о текущем количестве активных клиентов (connected_clients) и значении maxclients для обоих экземпляров.",
+            "check": "Запросить INFO clients и CONFIG GET maxclients для redis7 и redis8.",
+            "references": [
+              "input"
+            ]
+          },
+          {
+            "cause": "Различия в версиях или конфигурации Redis между экземплярами (redis7 vs redis8).",
+            "for": "Имена экземпляров различаются. redis_git_dirty отличается (0 vs 1), что может указывать на разные сборки или патчи.",
+            "against": "Версии не указаны явно в INFO server (отсутствует поле redis_version). Имена redis7/redis8 могут быть просто метками Docker-контейнеров, а не версиями ПО.",
+            "check": "Получить полную версию Redis (redis_version) для обоих экземпляров.",
+            "references": [
+              "input"
+            ]
+          }
+        ],
+        "references": [
+          "input"
+        ],
+        "missing": "Необходимо получить INFO clients (connected_clients) и CONFIG GET maxclients для redis7 и redis8. Также требуется полная версия Redis (redis_version) для подтверждения различий в ПО.",
+        "mitigation": "Увеличить лимит maxclients на redis7 или перезапустить redis7 для сброса активных соединений. Проверить клиентское приложение на наличие утечек соединений.",
+        "prevention": "Настроить мониторинг метрики connected_clients и maxclients с алертами при приближении к лимиту. Унифицировать конфигурацию maxclients для всех экземпляров Redis."
+      }
+    ]
+  }
+]

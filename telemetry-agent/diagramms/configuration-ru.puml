@@ -1,0 +1,47 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam componentStyle rectangle
+left to right direction
+title Агент телеметрии — назначение разделов конфигурации
+package "telemetry-agent.yml" {
+ rectangle "model\nurl / name / reasoning_effort" as model
+ rectangle "sources\ntype / url / аутентификация\nsearch.index_patterns / labels / fields" as sources
+ rectangle "oss\nтип ПО -> список экземпляров\nname / url / параметры диагностики" as oss
+ rectangle "services\nonline-профиль -> ссылки на источники\nфильтры / группировка / выражения метрик" as profiles
+ rectangle "online\nопрос / сводка / правила уведомлений" as policy
+ rectangle "alertmanager\nlisten / port / path / token_env\nлимиты очереди и тела запроса" as intake
+ rectangle "delivery\nSMTP ИЛИ webhook" as output
+ rectangle "limits\nwindow / requests / deadline\ninput / response / context / output" as limits
+ rectangle "skill_paths\nлокальные каталоги SKILL.md" as skillconfig
+ rectangle "database\nпуть к SQLite" as database
+}
+rectangle "manual / manual --tui\nвопрос + время инцидента" as manual
+rectangle "online\nвсе профили или --service" as online
+rectangle "Режим alertmanager\nHTTP-приём с аутентификацией" as webhook
+rectangle Agent as agent
+rectangle Store as store
+folder "Переменные окружения\nтокены и пароли" as env
+sources --> manual : все подключения телеметрии
+profiles --> sources : ссылки; без повторной настройки индексов
+profiles --> online : начальный сбор только для online
+policy --> online
+policy --> output : срочность / лимит / сводка
+intake --> webhook
+webhook --> manual : тот же движок; без профиля
+manual --> agent
+online --> agent
+model --> agent
+oss --> agent : доступны по необходимости
+limits --> agent
+skillconfig --> agent
+output --> store : настройки очереди доставки
+database --> store
+env --> agent : получить секреты по настроенным именам
+note bottom of sources
+Индексы задаются единожды в sources.search.\nТелеметрия VictoriaMetrics использует type: prometheus.
+end note
+note bottom of oss
+Экземпляры oss — цели диагностики,\nа не автоматически опрашиваемые источники телеметрии.
+end note
+@enduml

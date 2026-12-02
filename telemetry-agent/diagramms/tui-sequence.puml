@@ -1,0 +1,53 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Telemetry Agent - Interactive investigation (manual --tui)
+actor Operator as user
+box "Main process: terminal UI" #EEF2FF
+ participant "ManualTUI / curses" as ui
+end box
+box "New child process for each turn" #F0FDF4
+ participant "tui_worker()" as worker
+ participant Agent as agent
+end box
+collections "All telemetry sources / configured OSS APIs" as sources
+participant "Local LLM" as llm
+database "SQLite / runs" as db
+user -> ui : incident time, question, optional /attach file
+loop Conversation until /new, /at or exit
+ ui -> worker : fork: question + files + previous turns and evidence
+ worker -> agent : investigate(..., conversation, progress)
+ agent -> sources : discover all telemetry connections
+ loop Bounded investigation
+  agent -> llm : current question, history, evidence, catalogs, Skills
+  llm --> agent : read / explore / diagnose / skill OR ask OR events
+  opt Additional read
+   agent -> sources : allowlisted, bounded query
+   sources --> agent : evidence or failure
+  end
+  agent --> ui : progress through process pipe
+ end
+ agent --> worker : complete / needs_input / partial
+ worker -> db : atomic record(run), own connection
+ worker --> ui : saved result with RUN_ID
+ ui -> ui : retain turns and evidence under stable IDs
+ ui --> user : diagnosis or clarification question
+ user -> ui : answer, optional file, or follow-up question
+end
+opt Cancel active analysis (Esc / Ctrl+C)
+ user -> ui : cancel
+ ui -> worker : terminate; join; kill if needed
+ ui -> ui : keep previous history, draft and pending files
+end
+note over ui,worker
+UI never performs network queries or opens SQLite.
+SIGALRM deadlines run in the child's main thread.
+CLI manual, online and alertmanager retain their workflows.
+end note
+note over ui,db
+History is in memory; each completed turn is stored in runs.
+No automatic TUI session resume.
+/new and /at clear context and pending attachments.
+Context overflow is reported; history is not silently truncated.
+end note
+@enduml

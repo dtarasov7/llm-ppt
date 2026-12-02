@@ -1,0 +1,41 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Telemetry Agent - Notification delivery
+start
+:Receive online or Alertmanager analysis result;
+if (Eligible for immediate alert?\npriority / novelty / hourly limit) then (yes)
+ :Queue alert in SQLite;
+else (no)
+ :Accumulate eligible cards for periodic digest;
+ :Queue digest when due and nonempty;
+endif
+:Read pending deliveries in creation order;
+if (--shadow?) then (yes)
+ :Print simulated notification to stdout,\nmark shadow, do not connect externally;
+ stop
+endif
+if (delivery configured?) then (no)
+ :Print locally and mark local;
+ stop
+endif
+if (delivery.type = smtp?) then (yes)
+ :Build email with stable Message-ID,\nuse configured STARTTLS, SSL or plain relay;
+ :Attempt sending to pending recipients;
+else (webhook)
+ :Attempt POST JSON with Idempotency-Key;
+endif
+if (Transport failed?) then (yes)
+ :Keep pending and log failure,\nretry on a later pass;
+else (no)
+ if (SMTP recipient refusals?) then (yes)
+  :Persist refused recipients only,\nkeep pending for a later pass;
+ else (no)
+  :Persist sent status;
+ endif
+endif
+stop
+note right
+Online uses novelty to suppress repeat alerts.\nAn ambiguous failure may cause duplicate delivery.\nSMTP acceptance does not prove inbox delivery.\nA failed pending item stops this flush pass.
+end note
+@enduml

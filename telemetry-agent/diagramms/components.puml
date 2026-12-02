@@ -1,0 +1,47 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam componentStyle rectangle
+left to right direction
+title Telemetry Agent - Components
+actor "Operator" as user
+cloud "Alertmanager sender" as am
+file "YAML configuration" as cfg
+folder "Local Skills / SKILL.md" as skills
+package "One Python 3.8 file: telemetry-agent.py" {
+ component "CLI / main()" as cli
+ component "ManualTUI / curses\nconversation and editor" as tui
+ component "tui_worker() / child process\nAgent + SIGALRM + own SQLite connection" as worker
+ component "Mode orchestration\nmanual / online / alertmanager" as modes
+ component "HTTP receiver\nalertmanager_handler()" as receiver
+ component "Agent\nbounded investigation loop" as agent
+ component "Source adapters\ncollect / explore / diagnose" as adapters
+ component "Store\ntransactions and queues" as store
+ component "Delivery\nStore.flush()" as delivery
+}
+database "SQLite\nruns / cards / cursors\nalertmanager_jobs / deliveries" as db
+cloud "Local LLM\n/v1/chat/completions" as llm
+rectangle "Telemetry sources\nOpenSearch / Prometheus or VictoriaMetrics\nLoki / Jaeger; Zabbix via online profiles" as sources
+rectangle "OSS instances\nconfigured diagnostic APIs" as oss
+cloud "SMTP server OR outgoing webhook" as target
+user --> cli : command / question / time
+cfg --> cli : configure()
+cli --> tui : manual --tui
+tui <--> worker : history / progress / result
+worker --> agent
+worker --> store
+cli --> modes
+am --> receiver : POST + Bearer token
+receiver --> store : persist before HTTP 202
+modes --> store : jobs / cards / checkpoints
+modes --> agent : investigate()
+skills --> agent : catalog / selected instructions
+agent <--> llm : evidence / next action or events
+agent --> adapters : validate requested operation
+adapters <--> sources : bounded telemetry queries
+adapters <--> oss : allowlisted diagnostic operations
+store --> db
+modes --> delivery : queued notifications
+delivery --> store : pending / sent / retry state
+delivery --> target : selected delivery channel
+@enduml

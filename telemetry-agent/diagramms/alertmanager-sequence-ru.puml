@@ -1,0 +1,44 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Агент телеметрии — обработка webhook Alertmanager
+participant Alertmanager as sender
+box "HTTP-поток" #EEF2FF
+ participant Handler as handler
+end box
+database "SQLite\nотдельное соединение на поток" as db
+box "Главный поток" #F0FDF4
+ participant "receive_alertmanager()" as worker
+ participant Agent as agent
+ participant "Store.flush()" as delivery
+end box
+sender -> handler : POST /alertmanager\nBearer-токен + JSON webhook v4
+handler -> handler : проверить токен, заголовки, размер и все алерты
+alt Некорректный запрос
+ handler --> sender : 4xx; не ставить в очередь
+else Корректный запрос
+ handler -> db : BEGIN IMMEDIATE\nдедупликация по labels + полному startsAt
+ alt Очередь заполнена или ошибка БД
+  db --> handler : откатить группу
+  handler --> sender : 503
+ else Сохранено
+  db --> handler : ID queued / duplicate / resolved заданий
+  handler -> worker : сигнал пробуждения
+  handler --> sender : 202
+ end
+end
+loop Ожидающие задания firing, по одному
+ worker -> db : взять задание: queued -> running
+ worker -> agent : движок manual, без профиля\nокно вокруг startsAt, конец <= текущего времени
+ agent -> agent : обнаружить все источники; запросить LLM и API ПО
+ agent --> worker : результат расследования
+ worker -> db : атомарная запись: запуск + карточка + доставка\nзадание -> complete / partial
+ worker -> delivery : правила сводок и доставки
+end
+note over handler,db
+Повторы не запускают модель заново.\nResolved отмечает завершение срабатывания,\nно не отменяет принятое расследование firing.
+end note
+note over worker,agent
+При перезапуске running возвращается в queued.\nТаймауты SIGALRM действуют в главном потоке.
+end note
+@enduml

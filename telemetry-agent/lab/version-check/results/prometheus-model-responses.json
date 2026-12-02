@@ -1,0 +1,40 @@
+[
+  {
+    "events": [
+      {
+        "signal": "scrape_failure_content_type",
+        "summary": "Prometheus 3.5.0 (instance 29093) reports target 'exporter:8000' as DOWN with error 'non-compliant scrape target sending blank Content-Type and no fallback_scrape_protocol specified for target'. Prometheus 2.55.1 (instance 29092) reports the same target as UP with no error.",
+        "impact": "Metrics from 'exporter:8000' are not collected by Prometheus 3.5.0, leading to data gaps in monitoring for this instance.",
+        "cause": "The exporter 'exporter:8000' sends a blank or missing Content-Type header in its HTTP response. Prometheus 3.x enforces strict Content-Type validation for scrape targets, whereas Prometheus 2.x is more lenient or defaults to text/plain if missing.",
+        "confidence": "high",
+        "severity": "warning",
+        "hypotheses": [
+          {
+            "cause": "Exporter 'exporter:8000' does not set a valid Content-Type header (e.g., 'text/plain; version=0.0.4').",
+            "for": "Prometheus 3.5.0 explicitly fails with 'non-compliant scrape target sending blank Content-Type'. Prometheus 2.55.1 succeeds, indicating the exporter's response is acceptable to older versions but not to newer ones.",
+            "against": "None. The error message is specific and consistent with Prometheus 3 migration requirements.",
+            "check": "Inspect the HTTP response headers from 'exporter:8000' using curl or similar tool to verify the Content-Type header.",
+            "references": [
+              "input"
+            ]
+          },
+          {
+            "cause": "Prometheus 3.5.0 configuration lacks 'fallback_scrape_protocol' for the job 'broken-content-type'.",
+            "for": "The error message explicitly states 'no fallback_scrape_protocol specified for target'. This suggests that if a fallback were configured, the scrape might succeed despite the blank Content-Type.",
+            "against": "The exporter itself is non-compliant. Fixing the exporter is the preferred solution over relying on fallbacks.",
+            "check": "Review the Prometheus 3.5.0 scrape configuration for the job 'broken-content-type' to see if 'fallback_scrape_protocol' is set.",
+            "references": [
+              "input"
+            ]
+          }
+        ],
+        "references": [
+          "input"
+        ],
+        "missing": "Actual HTTP response headers from 'exporter:8000' to confirm the blank Content-Type. Prometheus 3.5.0 scrape configuration for job 'broken-content-type' to check for 'fallback_scrape_protocol' setting.",
+        "mitigation": "1. Fix the exporter 'exporter:8000' to send a valid Content-Type header (e.g., 'text/plain; version=0.0.4'). 2. Alternatively, configure 'fallback_scrape_protocol: text/plain' in the Prometheus 3.5.0 scrape config for the job 'broken-content-type' as a temporary workaround.",
+        "prevention": "Ensure all exporters comply with Prometheus 3.x scraping requirements, specifically setting valid Content-Type headers. Validate exporter compliance before upgrading Prometheus to 3.x."
+      }
+    ]
+  }
+]
